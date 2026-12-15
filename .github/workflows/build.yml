@@ -13,7 +13,13 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Extract CAMRY AI source
-        run: unzip -q CamryController.zip -d source
+        run: |
+          unzip -q CamryController.zip -d source
+          cat << 'EOF' > source/CamryController/gradle.properties
+          org.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
       - name: Install Android SDK packages
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -28,7 +34,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build debug APK
-        run: gradle --no-daemon -Pandroid.useAndroidX=true -p source/CamryController :app:assembleDebug
+        run: gradle --no-daemon -p source/CamryController :app:assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
